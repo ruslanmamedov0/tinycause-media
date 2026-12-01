@@ -22,12 +22,12 @@ G = f"https://graph.facebook.com/{V}"
 ACCOUNTS = {"en": ("17841432548170343", "@tinycause0"), "tr": ("17841412711837590", "@kucuksebep0")}
 GRACE = timedelta(hours=6)
 PUBLIC = "https://github.com/ruslanmamedov0/tinycause-media/releases/download/videos"
-TOKEN = os.environ["IG_TOKEN"].strip()
+TOKEN = os.environ["IG_TOKEN"].strip().lstrip("\ufeff")
 
 
 def tg(text):
     try:
-        sec = json.loads(os.environ["CLOUD_SECRET"])["telegram"]
+        sec = json.loads(os.environ["CLOUD_SECRET"].lstrip("\ufeff"))["telegram"]
         requests.post(f"https://api.telegram.org/bot{sec['token']}/sendMessage",
                       data={"chat_id": sec["chat_id"], "text": text}, timeout=30)
     except Exception as e:  # Telegram xətası dərci dayandırmamalıdır

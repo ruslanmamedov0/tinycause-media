@@ -55,6 +55,8 @@ def main():
     start = time.time()
     tries, last_try, last_beat = {}, {}, 0
     log(f"gözətçi başladı, {RUN_FOR / 3600:.1f} saat")
+    r = sh(sys.executable, "yt_comment.py", "--token")
+    log("token yoxlaması: " + (r.stdout + r.stderr).strip().replace("\n", " | ")[:400])
     while time.time() - start < RUN_FOR:
         sh("git", "pull", "-q", "--rebase")
         for qname, (_, script) in QUEUES.items():

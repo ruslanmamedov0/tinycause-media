@@ -29,7 +29,7 @@ NAMES = {"steelmind": "Tiny Cause", "kucuksebep": "Küçük Sebep"}
 
 def tg(text):
     try:
-        sec = json.loads(os.environ["CLOUD_SECRET"])["telegram"]
+        sec = json.loads(os.environ["CLOUD_SECRET"].lstrip("\ufeff"))["telegram"]
         requests.post(f"https://api.telegram.org/bot{sec['token']}/sendMessage",
                       data={"chat_id": sec["chat_id"], "text": text}, timeout=30)
     except Exception as e:  # Telegram xətası şərhi dayandırmamalıdır
@@ -41,7 +41,7 @@ _yt = {}
 
 def yt(channel):
     if channel not in _yt:
-        info = json.loads(os.environ["YT_WRITE"])[channel]
+        info = json.loads(os.environ["YT_WRITE"].lstrip("\ufeff"))[channel]
         c = Credentials.from_authorized_user_info(info)
         c.refresh(Request())
         _yt[channel] = build("youtube", "v3", credentials=c, cache_discovery=False)
@@ -68,7 +68,23 @@ def post(item, dry):
     return "ok", r["id"]
 
 
+def check_tokens():
+    """Hər kanalın yazma tokenini yeniləməyə çalışır; xəta olarsa Telegram-a xəbər verir (erkən xəbərdarlıq)."""
+    bad = 0
+    for ch in json.loads(os.environ["YT_WRITE"].lstrip("﻿")):
+        try:
+            yt(ch)
+            print("token OK:", ch)
+        except Exception as e:
+            bad += 1
+            print("token XƏTA:", ch, str(e)[:200])
+            tg(f"❌ YouTube tokeni işləmir — {NAMES.get(ch, ch)}: {str(e)[:150]}. Yenidən avtorizasiya lazımdır.")
+    sys.exit(1 if bad else 0)
+
+
 def main():
+    if "--token" in sys.argv:
+        check_tokens()
     dry = "--yoxla" in sys.argv
     q = state.apply("comment", json.loads(QUEUE.read_text(encoding="utf-8")) if QUEUE.exists() else [])
     now = datetime.now(timezone.utc)
