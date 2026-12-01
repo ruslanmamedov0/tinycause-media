@@ -60,7 +60,8 @@ def publish(item, dry):
         return link, "artıq dərc olunub"
     # ictimai link (birbaşa böyük fayl yükləməsi Instagram-da ProcessingFailedError verir)
     url = f"{PUBLIC}/{item['asset']}"
-    c = api("POST", f"{ig}/media", media_type="REELS", video_url=url, caption=item["caption"], share_to_feed="true")
+    c = api("POST", f"{ig}/media", media_type="REELS", video_url=url, caption=item["caption"], share_to_feed="true",
+            thumb_offset=str(item.get("thumb_offset", 1200)))  # örtük: hook kadrı (iri yazı + fiqur)
     for _ in range(90):
         s = api("GET", c["id"], fields="status_code,status")
         if s["status_code"] == "FINISHED":
